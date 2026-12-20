@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>استمارة الإشراف على الفرق الصحية والتغذوية - مأرب</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Tajawal & Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            tealbrand: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+            }
+          },
+          fontFamily: {
+            sans: ['Cairo', 'Tajawal', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      background-color: #f8fafc;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Smooth transitions for conditional sections & tabs */
+    .fade-in {
+      animation: fadeIn 0.25s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Signature Canvas touch handling */
+    #signature-pad {
+      touch-action: none;
+      cursor: crosshair;
+      background-color: #ffffff;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased pb-20">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden max-w-[92vw] w-auto px-5 py-3 rounded-xl shadow-lg text-white text-sm font-semibold flex items-center gap-2 transition-all duration-300">
+    <span id="toast-icon"></span>
+    <span id="toast-message"></span>
+  </div>
+
+  <!-- Fixed Header -->
+  <header class="sticky top-0 z-40 bg-tealbrand-600 text-white shadow-md">
+    <div class="max-w-3xl mx-auto px-4 pt-3 pb-0">
+      <div class="flex items-center justify-between gap-2 pb-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-sm sm:text-base font-bold leading-snug">استمارة الإشراف على الفرق الصحية والتغذوية - مأرب</h1>
+            <p class="text-[11px] text-teal-100">نموذج ميداني مرتبط بجوجل شيت + حفظ احتياطي دون إنترنت</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex gap-1 mt-1" role="tablist">
+        <button type="button" id="tab-form-btn" onclick="switchTab('form')"
+          class="flex-1 py-2.5 text-sm font-bold rounded-t-xl transition-colors bg-slate-50 text-tealbrand-700 border-b-2 border-tealbrand-600 flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          نموذج جديد
+        </button>
+        <button type="button" id="tab-records-btn" onclick="switchTab('records')"
+          class="flex-1 py-2.5 text-sm font-bold rounded-t-xl transition-colors text-teal-100 hover:bg-white/10 flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+          </svg>
+          السجلات المحفوظة
+          <span id="records-count-badge" class="bg-white/25 text-white text-xs px-2 py-0.5 rounded-full font-bold">0</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Progress Bar (visible only on form tab) -->
+    <div id="progress-container" class="bg-slate-200 w-full h-1.5 relative">
+      <div id="progress-bar" class="bg-emerald-400 h-full transition-all duration-300" style="width: 0%"></div>
+    </div>
+    <div id="progress-label-bar" class="bg-white/95 border-b border-slate-200 text-slate-600 text-xs px-4 py-1.5 flex items-center justify-between max-w-3xl mx-auto">
+      <span>نسبة إكمال الحقول المطلوبة</span>
+      <span id="progress-text" class="font-bold text-tealbrand-700">0%</span>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-3xl mx-auto px-3 sm:px-4 pt-4">
+
+    <!-- ==================== TAB 1: NEW FORM ==================== -->
+    <section id="tab-form" class="fade-in">
+      <form id="supervision-form" novalidate class="space-y-5">
+
+        <!-- Section 1: General Data -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+          <div class="bg-tealbrand-50 border-b border-tealbrand-100 px-4 py-3 flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-tealbrand-600 text-white text-sm font-bold flex items-center justify-center">1</span>
+            <h2 class="font-bold text-tealbrand-800 text-base">بيانات عامة</h2>
+          </div>
+
+          <div class="p-4 space-y-4">
+            <!-- المحافظة ds1 -->
+            <div class="field-wrapper" data-field="ds1">
+              <label for="ds1" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                المحافظة <span class="text-red-500">*</span>
+              </label>
+              <input type="text" id="ds1" name="ds1" value="مأرب" required
+                class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-tealbrand-500 focus:border-tealbrand-500 focus:bg-white transition" />
+              <p class="error-msg hidden text-xs text-red-600 mt-1">هذا الحقل مطلوب</p>
+            </div>
+
+            <!-- اسم المشرف er70 -->
+            <div class="field-wrapper" data-field="er70">
+              <label for="er70" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                اسم المشرف القائم بالزيارة <span class="text-red-500">*</span>
+              </label>
+              <input type="text" id="er70" name="er70" placeholder="أدخل الاسم الثلاثي أو الرباعي" required
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-tealbrand-500 focus:border-tealbrand-500 transition" />
+              <p class="error-msg hidden text-xs text-red-600 mt-1">يرجى إدخال اسم المشرف</p>
+            </div>
+
+            <!-- صفته er71 -->
+            <div class="field-wrapper" data-field="er71">
+              <label for="er71" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                صفته <span class="text-red-500">*</span>
+              </label>
+              <select id="er71" name="er71" required
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-tealbrand-500 focus:border-tealbrand-500 transition">
+                <option value="">-- اختر الصفة --</option>
+                <option value="1">مدير عام مكتب الصحة</option>
+                <option value="2">مدير الرعاية الصحية</option>
+                <option value="3">مدير التغذية بالمحافظة</option>
+                <option value="4">م المتطوعات بالمحافظة</option>
+                <option value="5">مدير الصحة بالمديرية</option>
+                <option value="6">منسق التغذية بالمديرية</option>
+                <option value="7">أخرى</option>
+              </select>
+              <p class="error-msg hidden text-xs text-red-600 mt-1">يرجى اختيار صفة المشرف</p>
+            </div>
+
+            <!-- نوع الإشراف dww -->
+            <div class="field-wrapper" data-field="dww">
+              <label class="block text-sm font-semibold text-slate-700 mb-2">
+                نوع الإشراف <span class="text-red-500">*</span>
+              </label>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <label class="cursor-pointer">
+                  <input type="radio" name="dww" value="1" class="peer sr-only" required />
+                  <div class="text-center py-2.5 px-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-600 peer-checked:bg-tealbrand-600 peer-checked:text-white peer-checked:border-tealbrand-600 transition">مركزي</div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="dww" value="2" class="peer sr-only" />
+                  <div class="text-center py-2.5 px-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-600 peer-checked:bg-tealbrand-600 peer-checked:text-white peer-checked:border-tealbrand-600 transition">محافظة</div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="dww" value="3" class="peer sr-only" />
+                  <div class="text-center py-2.5 px-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-600 peer-checked:bg-tealbrand-600 peer-checked:text-white peer-checked:border-tealbrand-600 transition">مديرية</div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="dww" value="4" class="peer sr-only" />
+                  <div class="text-center py-2.5 px-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-600 peer-checked:bg-tealbrand-600 peer-checked:text-white peer-checked:border-tealbrand-600 transition">مشرف فريق</div>
+                </label>
+              </div>
+              <p class="error-msg hidden text-xs text-red-600 mt-1">يرجى تحديد نوع الإشراف</p>
+            </div>
+
+            <!-- المديرية name_of_District -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="field-wrapper" data-field="name_of_District">
+                <label for="name_of_District" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                  المديرية <span class="text-red-500">*</span>
+                </label>
+                <select id="name_of_District" name="name_of_District" required
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-tealbrand-500 focus:border-tealbrand-500 transition">
+                  <option value="">-- اختر المديرية --</option>
+                  <option value="SY110">مأرب / Marib</option>
+                  <option value="SY114">مدينة مأرب / Marib City</option>
+                </select>
+                <p class="error-msg hidden text-xs text-red-600 mt-1">يرجى اختيار المديرية</p>
+              </div>
+
+              <!-- رقم الفريق dwd (Cascading) -->
+              <div class="field-wrapper" data-field="dwd">
+                <label for="dwd" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                  رقم الفريق <span class="text-red-500">*</span>
+                </label>
+                <select id="dwd" name="dwd" required disabled
+                  class="w-full rounded-xl border border-slate-300 bg-slate-100 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-tealbrand-500 focus:border-tealbrand-500 transition disabled:text-slate-400">
+                  <option value="">-- اختر المديرية أولاً --</option>
+                </select>
+                <p class="error-msg hidden text-xs text-red-600 mt-1">يرجى اختيار رقم الفريق</p>
+              </div>
+            </div>
+
+            <!-- تاريخ ووقت الزيارة -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="field-wrapper" data-field="tar">
+                <label for="tar" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                  تاريخ الزيارة <span class="text-red-500">*</span>
+                </label>
+                <input type="date" id="tar" name="tar" required
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-tealbrand-500 focus:border-tealbrand-500 transition" />
+                <p class="error-msg hidden text-xs text-red-600 mt-1">يرجى تحديد تاريخ الزيارة</p>
+              </div>
+
+              <div class="field-wrapper" data-field="wak">
+                <label for="wak" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                  وقت تنفيذ الزيارة الإشرافية على الفرق <span class="text-red-500">*</span>
+                </label>
+                <input type="time" id="wak" name="wak" required
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-tealbrand-500 focus:border-tealbrand-500 transition" />
+                <p class="error-msg hidden text-xs text-red-600 mt-1">يرجى تحديد وقت الزيارة</p>
+              </div>
+            </div>
+
+            <!-- اسم القرية text_ct8yh30 -->
+            <div class="field-wrapper" data-field="text_ct8yh30">
+              <label for="text_ct8yh30" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                اسم القرية التي يعمل بها الفريق أثناء الزيارة <span class="text-red-500">*</span>
+              </label>
+              <input type="text" id="text_ct8yh30" name="text_ct8yh30" placeholder="أدخل اسم القرية أو المخيم" required
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-tealbrand-500 focus:border-tealbrand-500 transition" />
+              <p class="error-msg hidden text-xs text-red-600 mt-1">يرجى إدخال اسم القرية</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: Supervisory Questions -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+          <div class="bg-tealbrand-50 border-b border-tealbrand-100 px-4 py-3 flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-tealbrand-600 text-white text-sm font-bold flex items-center justify-center">2</span>
+            <h2 class="font-bold text-tealbrand-800 text-base">الأسئلة الإشرافية</h2>
+          </div>
+
+          <div class="p-4 space-y-3">
+            <!-- Guidance Banner -->
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 flex items-start gap-2.5 text-amber-800 text-xs sm:text-sm">
+              <svg class="w-5 h-5 text-amber-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <div>
+                <span class="font-bold">إرشادات:</span>
+                الإجابة <strong class="text-emerald-700">نعم = رقم (1)</strong> | الإجابة <strong class="text-rose-700">لا = رقم (0)</strong>
+              </div>
+            </div>
+
+            <!-- Dynamic Questions Container -->
+            <div id="questions-container" class="space-y-3"></div>
+
+            <!-- Conditional Field: er52 -->
+            <div id="er52-wrapper" class="field-wrapper hidden fade-in bg-rose-50/70 border border-rose-200 rounded-xl p-4 mt-3" data-field="er52">
+              <label for="er52" class="block text-sm font-bold text-rose-800 mb-1.5">
+                دون نوع العجز لدى الفريق <span class="text-red-600">*</span>
+              </label>
+              <input type="text" id="er52" name="er52" placeholder="مثال: نقص علاج ديدان، مغذيات دقيقة، مواك..."
+                class="w-full rounded-xl border border-rose-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-rose-500 transition" />
+              <p class="error-msg hidden text-xs text-red-600 mt-1">يرجى توضيح نوع العجز</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3: Notes & Documentation -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+          <div class="bg-tealbrand-50 border-b border-tealbrand-100 px-4 py-3 flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-tealbrand-600 text-white text-sm font-bold flex items-center justify-center">3</span>
+            <h2 class="font-bold text-tealbrand-800 text-base">الملاحظات والتوثيق</h2>
+          </div>
+
+          <div class="p-4 space-y-4">
+            <!-- er40 -->
+            <div class="field-wrapper" data-field="er40">
+              <label for="er40" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                أهم الصعوبات التي تواجه الفريق أثناء العمل / السلبيات المرصودة <span class="text-red-500">*</span>
+              </label>
+              <textarea id="er40" name="er40" rows="3" required placeholder="اكتب الصعوبات أو السلبيات التي تم رصدها..."
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-tealbrand-500 focus:border-tealbrand-500 transition resize-y"></textarea>
+              <p class="error-msg hidden text-xs text-red-600 mt-1">يرجى كتابة الصعوبات أو السلبيات</p>
+            </div>
+
+            <!-- er42 -->
+            <div class="field-wrapper" data-field="er42">
+              <label for="er42" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                الإجراءات التي تم اتخاذها <span class="text-red-500">*</span>
+              </label>
+              <textarea id="er42" name="er42" rows="3" required placeholder="اكتب الإجراءات والتوجيهات المتخذة..."
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-tealbrand-500 focus:border-tealbrand-500 transition resize-y"></textarea>
+              <p class="error-msg hidden text-xs text-red-600 mt-1">يرجى كتابة الإجراءات المتخذة</p>
+            </div>
+
+            <!-- er43 -->
+            <div class="field-wrapper" data-field="er43">
+              <label for="er43" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                أسماء أعضاء الفريق <span class="text-red-500">*</span>
+              </label>
+              <input type="text" id="er43" name="er43" required placeholder="أدخل أسماء أعضاء الفريق"
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-tealbrand-500 focus:border-tealbrand-500 transition" />
+              <p class="error-msg hidden text-xs text-red-600 mt-1">يرجى إدخال أسماء أعضاء الفريق</p>
+            </div>
+
+            <!-- image_th24j75 (Optional) -->
+            <div class="field-wrapper" data-field="image_th24j75">
+              <label class="block text-sm font-semibold text-slate-700 mb-1.5">
+                إرفاق صورة توثيقية لعمل الفريق <span class="text-xs font-normal text-slate-400">(اختياري)</span>
+              </label>
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <label class="cursor-pointer flex items-center justify-center gap-2 px-4 py-3 rounded-xl border-2 border-dashed border-slate-300 hover:border-tealbrand-500 hover:bg-tealbrand-50/50 text-slate-600 text-sm font-semibold transition">
+                  <svg class="w-5 h-5 text-tealbrand-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  التقاط أو اختيار صورة
+                  <input type="file" id="image_th24j75" name="image_th24j75" accept="image/*" capture="environment" class="hidden" />
+                </label>
+                <div id="image-preview-container" class="hidden relative w-24 h-24 rounded-xl overflow-hidden border border-slate-200 shadow-sm shrink-0">
+                  <img id="image-preview" src="" alt="معاينة الصورة" class="w-full h-full object-cover" />
+                  <button type="button" onclick="clearImage()" title="حذف الصورة"
+                    class="absolute top-1 left-1 w-6 h-6 bg-red-600 text-white rounded-full text-xs flex items-center justify-center shadow">✕</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- er47: Signature Pad -->
+            <div class="field-wrapper" data-field="er47">
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="block text-sm font-semibold text-slate-700">
+                  توقيع القائم بالزيارة <span class="text-red-500">*</span>
+                </label>
+                <button type="button" onclick="clearSignature()"
+                  class="text-xs font-semibold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 px-3 py-1 rounded-lg transition">
+                  مسح التوقيع
+                </button>
+              </div>
+              <div class="border-2 border-dashed border-slate-300 rounded-xl overflow-hidden bg-white relative">
+                <canvas id="signature-pad" class="w-full h-40 block"></canvas>
+                <div id="sig-placeholder" class="pointer-events-none absolute inset-0 flex items-center justify-center text-slate-400 text-xs">
+                  ارسم توقيعك هنا بالإصبع أو المؤشر
+                </div>
+              </div>
+              <p class="error-msg hidden text-xs text-red-600 mt-1">يرجى إضافة توقيع القائم بالزيارة</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+          <button type="submit"
+            class="flex-1 bg-tealbrand-600 hover:bg-tealbrand-700 active:scale-[0.99] text-white font-bold py-3.5 px-6 rounded-xl shadow-md flex items-center justify-center gap-2 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            حفظ الاستمارة محلياً
+          </button>
+          <button type="button" onclick="resetFormPrompt()"
+            class="sm:w-auto bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-semibold py-3.5 px-5 rounded-xl flex items-center justify-center gap-2 transition">
+            إعادة تعيين
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ==================== TAB 2: SAVED RECORDS ==================== -->
+    <section id="tab-records" class="hidden fade-in space-y-4">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="font-bold text-slate-800 text-base">السجلات المحفوظة على الهاتف</h2>
+          <p class="text-xs text-slate-500 mt-0.5">تُحفظ جميع الزيارات محلياً ويمكن تصديرها لملف CSV متوافق مع Excel.</p>
+        </div>
+        <button type="button" onclick="exportToCSV()" id="export-csv-btn"
+          class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold px-4 py-2.5 rounded-xl shadow-sm flex items-center justify-center gap-2 transition disabled:opacity-50 disabled:cursor-not-allowed">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          تصدير CSV
+        </button>
+      </div>
+
+      <div id="records-list" class="space-y-3"></div>
+    </section>
+
+  </main>
+
+  <!-- Record Details Modal -->
+  <div id="details-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-2xl max-h-[90vh] rounded-t-2xl sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden fade-in">
+      <div class="bg-tealbrand-600 text-white px-4 py-3.5 flex items-center justify-between shrink-0">
+        <h3 class="font-bold text-base">تفاصيل الزيارة الإشرافية</h3>
+        <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-lg">✕</button>
+      </div>
+      <div id="modal-content" class="p-4 overflow-y-auto space-y-4 text-sm"></div>
+      <div class="border-t border-slate-200 px-4 py-3 bg-slate-50 flex justify-end shrink-0">
+        <button type="button" onclick="closeModal()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-5 py-2 rounded-xl text-sm transition">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Modal (No alert/confirm used) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-xl p-5 space-y-4 fade-in">
+      <h3 id="confirm-title" class="font-bold text-slate-800 text-base">تأكيد</h3>
+      <p id="confirm-message" class="text-sm text-slate-600"></p>
+      <div class="flex gap-2 justify-end pt-2">
+        <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">إلغاء</button>
+        <button type="button" id="confirm-ok-btn" class="px-4 py-2 rounded-xl text-sm font-bold bg-rose-600 hover:bg-rose-700 text-white">تأكيد</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== DATA DEFINITIONS ====================
+    const STORAGE_KEY = 'marib_supervision_records_v1';
+
+    const ROLE_LABELS = {
+      '1': 'مدير عام مكتب الصحة',
+      '2': 'مدير الرعاية الصحية',
+      '3': 'مدير التغذية بالمحافظة',
+      '4': 'م المتطوعات بالمحافظة',
+      '5': 'مدير الصحة بالمديرية',
+      '6': 'منسق التغذية بالمديرية',
+      '7': 'أخرى'
+    };
+
+    const SUPERVISION_TYPES = {
+      '1': 'مركزي',
+      '2': 'محافظة',
+      '3': 'مديرية',
+      '4': 'مشرف فريق'
+    };
+
+    const DISTRICTS = {
+      'SY110': 'مأرب / Marib',
+      'SY114': 'مدينة مأرب / Marib City'
+    };
+
+    // Teams mapping based on district
+    const TEAMS_BY_DISTRICT = {
+      'SY114': Array.from({ length: 18 }, (_, i) => ({
+        code: `SY010${String(i).padStart(2, '0')}`,
+        label: `الفريق رقم ${i + 1} (SY010${String(i).padStart(2, '0')})`
+      })),
+      'SY110': Array.from({ length: 7 }, (_, i) => ({
+        code: `SY010${String(18 + i).padStart(2, '0')}`,
+        label: `الفريق رقم ${19 + i} (SY010${String(18 + i).padStart(2, '0')})`
+      }))
+    };
+
+    const QUESTIONS = [
+      { id: 'select_one_wg4eo62', num: 1, text: 'هل عنصري الفريق متواجدين وقت الزيارة؟', required: false },
+      { id: 'er22E', num: 2, text: 'هل يلتزم أعضاء الفريق بلبس الزي (قبعة - جاكيت)؟', required: true },
+      { id: 'er23E', num: 3, text: 'هل توجد لدى الفريق خارطة لخط سير للعمل اليومي؟', required: true },
+      { id: 'er24W', num: 4, text: 'هل الفريق يسير وفق خطة السير؟', required: true },
+      { id: 'er30', num: 5, text: 'هل يقوم الفريق بالتحري عن الأسر المستهدفة (النازحين الجدد)؟', required: true },
+      { id: 'er31', num: 6, text: 'هل يتم قياس محيط منتصف الذراع للأطفال بشكل صحيح؟', required: true },
+      { id: 'er333', num: 7, text: 'هل يقوم الفريق بفحص التوذم بطريقة صحيحة؟', required: true },
+      { id: 'er334', num: 8, text: 'هل يقوم الفريق بفرز الفئة المستهدفة من الأطفال من 6 أشهر إلى 59 شهراً بصورة صحيحة؟', required: true },
+      { id: 'er335', num: 9, text: 'هل يتم صرف المغذيات الدقيقة وعلاج الديدان لجميع الأطفال بصورة صحيحة؟', required: true },
+      { id: 'er336', num: 10, text: 'هل يتم التسجيل بشكل صحيح في السجل والاستمارات الخاصة بالعمل؟', required: true },
+      { id: 'er337', num: 11, text: 'هل يوجد مع الفريق التموين الكافي من الأدوية والمستلزمات (علاج ديدان - مغذيات دقيقة - مواك)؟', required: true },
+      { id: 'er338', num: 12, text: 'هل يتم الإحالة للمرفق الصحي للحالات المكتشفة (سام - مام)؟', required: true },
+      { id: 'er2', num: 13, text: 'هل يقوم العامل الصحي بالنصح والإرشاد حول مشاكل التغذية؟', required: true },
+      { id: 'er5', num: 14, text: 'هل يوجد إقبال جيد على الخدمة من قبل المستفيدين؟ *** دون متوسط العدد اليومي للأطفال', required: true },
+      { id: 'er3', num: 15, text: 'هل يقوم الفريق بتدوين حركة الإمداد الوارد والمنصرف يومياً؟', required: true },
+      { id: 'er4', num: 16, text: 'هل هناك عجز في الإمدادات اللازمة؟ إذا كانت الإجابة نعم حدد نوع العجز أدناه', required: true, yesVal: '0', noVal: '1' }
+    ];
+
+    // ==================== STATE ====================
+    let attachedImageDataUrl = '';
+    let hasSignature = false;
+    let confirmCallback = null;
+
+    // ==================== INITIALIZATION ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      renderQuestions();
+      setDefaultDateTime();
+      initSignaturePad();
+      setupEventListeners();
+      updateRecordsCount();
+      updateProgress();
+    });
+
+    function setDefaultDateTime() {
+      const now = new Date();
+      const dateStr = now.toISOString().split('T')[0];
+      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      document.getElementById('tar').value = dateStr;
+      document.getElementById('wak').value = timeStr;
+    }
+
+    function renderQuestions() {
+      const container = document.getElementById('questions-container');
+      container.innerHTML = QUESTIONS.map(q => {
+        const yesVal = q.yesVal !== undefined ? q.yesVal : '1';
+        const noVal = q.noVal !== undefined ? q.noVal : '0';
+        return `
+        <div class="field-wrapper rounded-xl border border-slate-200 p-3.5 bg-slate-50/40 hover:border-tealbrand-200 transition" data-field="${q.id}">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <p class="text-sm font-semibold text-slate-800 leading-relaxed">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-tealbrand-100 text-tealbrand-800 text-xs font-bold ml-1.5">${q.num}</span>
+              ${q.text}
+              ${q.required ? '<span class="text-red-500 mr-0.5">*</span>' : '<span class="text-xs font-normal text-slate-400 mr-1">(اختياري)</span>'}
+            </p>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="cursor-pointer">
+              <input type="radio" name="${q.id}" value="${yesVal}" class="peer sr-only" ${q.required ? 'required' : ''} />
+              <div class="flex items-center justify-center gap-1.5 py-2.5 rounded-xl border-2 border-slate-200 bg-white text-slate-600 font-bold text-sm peer-checked:bg-emerald-600 peer-checked:border-emerald-600 peer-checked:text-white transition select-none">
+                <span>نعم (${yesVal})</span>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="${q.id}" value="${noVal}" class="peer sr-only" />
+              <div class="flex items-center justify-center gap-1.5 py-2.5 rounded-xl border-2 border-slate-200 bg-white text-slate-600 font-bold text-sm peer-checked:bg-rose-600 peer-checked:border-rose-600 peer-checked:text-white transition select-none">
+                <span>لا (${noVal})</span>
+              </div>
+            </label>
+          </div>
+          <p class="error-msg hidden text-xs text-red-600 mt-2 font-medium">يرجى الإجابة على هذا السؤال</p>
+        </div>
+      `;
+      }).join('');
+    }
+
+    function setupEventListeners() {
+      // Cascading District -> Team dropdown
+      const districtSelect = document.getElementById('name_of_District');
+      const teamSelect = document.getElementById('dwd');
+      districtSelect.addEventListener('change', () => {
+        const dist = districtSelect.value;
+        teamSelect.innerHTML = '';
+        if (!dist || !TEAMS_BY_DISTRICT[dist]) {
+          teamSelect.disabled = true;
+          teamSelect.classList.add('bg-slate-100');
+          teamSelect.innerHTML = '<option value="">-- اختر المديرية أولاً --</option>';
+        } else {
+          teamSelect.disabled = false;
+          teamSelect.classList.remove('bg-slate-100');
+          teamSelect.innerHTML = '<option value="">-- اختر رقم الفريق --</option>' +
+            TEAMS_BY_DISTRICT[dist].map(t => `<option value="${t.code}">${t.label}</option>`).join('');
+        }
+        clearFieldError('name_of_District');
+        clearFieldError('dwd');
+        updateProgress();
+      });
+
+      // Conditional er52 based on er4 == '0' (نعم = 0)
+      document.getElementById('questions-container').addEventListener('change', (e) => {
+        if (e.target.name === 'er4') {
+          const er52Wrapper = document.getElementById('er52-wrapper');
+          const er52Input = document.getElementById('er52');
+          if (e.target.value === '0') {
+            er52Wrapper.classList.remove('hidden');
+            er52Input.required = true;
+          } else {
+            er52Wrapper.classList.add('hidden');
+            er52Input.required = false;
+            er52Input.value = '';
+            clearFieldError('er52');
+          }
+        }
+        clearFieldError(e.target.name);
+        updateProgress();
+      });
+
+      // General form input changes for progress & clearing errors
+      const form = document.getElementById('supervision-form');
+      form.addEventListener('input', (e) => {
+        if (e.target.name) clearFieldError(e.target.name);
+        updateProgress();
+      });
+      form.addEventListener('change', (e) => {
+        if (e.target.name) clearFieldError(e.target.name);
+        updateProgress();
+      });
+
+      // Image upload preview
+      document.getElementById('image_th24j75').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          attachedImageDataUrl = ev.target.result;
+          document.getElementById('image-preview').src = attachedImageDataUrl;
+          document.getElementById('image-preview-container').classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+      });
+
+      // Form Submit
+      form.addEventListener('submit', handleFormSubmit);
+    }
+
+    function clearImage() {
+      attachedImageDataUrl = '';
+      document.getElementById('image_th24j75').value = '';
+      document.getElementById('image-preview').src = '';
+      document.getElementById('image-preview-container').classList.add('hidden');
+    }
+
+    // ==================== SIGNATURE PAD ====================
+    let sigCanvas, sigCtx, isDrawing = false;
+
+    function initSignaturePad() {
+      sigCanvas = document.getElementById('signature-pad');
+      sigCtx = sigCanvas.getContext('2d');
+      resizeSignatureCanvas();
+      window.addEventListener('resize', resizeSignatureCanvas);
+
+      const getPos = (e) => {
+        const rect = sigCanvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: (clientX - rect.left) * (sigCanvas.width / rect.width),
+          y: (clientY - rect.top) * (sigCanvas.height / rect.height)
+        };
+      };
+
+      const start = (e) => {
+        isDrawing = true;
+        const pos = getPos(e);
+        sigCtx.beginPath();
+        sigCtx.moveTo(pos.x, pos.y);
+        hasSignature = true;
+        document.getElementById('sig-placeholder').classList.add('hidden');
+        clearFieldError('er47');
+        updateProgress();
+        e.preventDefault();
+      };
+
+      const move = (e) => {
+        if (!isDrawing) return;
+        const pos = getPos(e);
+        sigCtx.lineTo(pos.x, pos.y);
+        sigCtx.stroke();
+        e.preventDefault();
+      };
+
+      const end = () => {
+        if (!isDrawing) return;
+        isDrawing = false;
+        sigCtx.closePath();
+      };
+
+      sigCanvas.addEventListener('mousedown', start);
+      sigCanvas.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', end);
+
+      sigCanvas.addEventListener('touchstart', start, { passive: false });
+      sigCanvas.addEventListener('touchmove', move, { passive: false });
+      sigCanvas.addEventListener('touchend', end);
+    }
+
+    function resizeSignatureCanvas() {
+      if (!sigCanvas) return;
+      const ratio = Math.max(window.devicePixelRatio || 1, 1);
+      const rect = sigCanvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const prevData = hasSignature ? sigCanvas.toDataURL() : null;
+      sigCanvas.width = rect.width * ratio;
+      sigCanvas.height = rect.height * ratio;
+      sigCtx.scale(ratio, ratio);
+      sigCtx.lineWidth = 2.5;
+      sigCtx.lineCap = 'round';
+      sigCtx.lineJoin = 'round';
+      sigCtx.strokeStyle = '#0f172a';
+      if (prevData) {
+        const img = new Image();
+        img.onload = () => sigCtx.drawImage(img, 0, 0, rect.width, rect.height);
+        img.src = prevData;
+      }
+    }
+
+    function clearSignature() {
+      sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+      hasSignature = false;
+      document.getElementById('sig-placeholder').classList.remove('hidden');
+      updateProgress();
+    }
+
+    // ==================== PROGRESS & VALIDATION ====================
+    function getRequiredFieldIds() {
+      const ids = [
+        'ds1', 'er70', 'er71', 'dww', 'name_of_District', 'dwd', 'tar', 'wak', 'text_ct8yh30',
+        ...QUESTIONS.filter(q => q.required).map(q => q.id),
+        'er40', 'er42', 'er43', 'er47'
+      ];
+      if (getRadioValue('er4') === '0') {
+        ids.push('er52');
+      }
+      return ids;
+    }
+
+    function getRadioValue(name) {
+      const checked = document.querySelector(`input[name="${name}"]:checked`);
+      return checked ? checked.value : '';
+    }
+
+    function isFieldFilled(id) {
+      if (id === 'er47') return hasSignature;
+      if (id === 'dww' || QUESTIONS.some(q => q.id === id)) {
+        return getRadioValue(id) !== '';
+      }
+      const el = document.getElementById(id);
+      return el ? el.value.trim() !== '' : false;
+    }
+
+    function updateProgress() {
+      const requiredIds = getRequiredFieldIds();
+      const filledCount = requiredIds.filter(isFieldFilled).length;
+      const pct = Math.round((filledCount / requiredIds.length) * 100);
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+      document.getElementById('progress-text').textContent = `${pct}% (${filledCount}/${requiredIds.length})`;
+    }
+
+    function setFieldError(id, show) {
+      const wrapper = document.querySelector(`.field-wrapper[data-field="${id}"]`);
+      if (!wrapper) return;
+      const err = wrapper.querySelector('.error-msg');
+      if (show) {
+        if (err) err.classList.remove('hidden');
+        wrapper.classList.add('ring-2', 'ring-red-400', 'rounded-xl');
+      } else {
+        if (err) err.classList.add('hidden');
+        wrapper.classList.remove('ring-2', 'ring-red-400', 'rounded-xl');
+      }
+    }
+
+    function clearFieldError(id) {
+      setFieldError(id, false);
+    }
+
+    // ==================== SUBMIT & SAVE ====================
+    async function handleFormSubmit(e) {
+      e.preventDefault();
+      const requiredIds = getRequiredFieldIds();
+      let firstInvalidId = null;
+
+      requiredIds.forEach(id => {
+        if (!isFieldFilled(id)) {
+          setFieldError(id, true);
+          if (!firstInvalidId) firstInvalidId = id;
+        } else {
+          setFieldError(id, false);
+        }
+      });
+
+      if (firstInvalidId) {
+        const el = document.querySelector(`.field-wrapper[data-field="${firstInvalidId}"]`);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        showToast('يرجى إكمال جميع الحقول المطلوبة المحددة باللون الأحمر', 'error');
+        return;
+      }
+
+      // Collect record data
+      const record = {
+        id: 'REC-' + Date.now(),
+        createdAt: new Date().toISOString(),
+        ds1: document.getElementById('ds1').value.trim(),
+        er70: document.getElementById('er70').value.trim(),
+        er71: document.getElementById('er71').value,
+        dww: getRadioValue('dww'),
+        name_of_District: document.getElementById('name_of_District').value,
+        dwd: document.getElementById('dwd').value,
+        tar: document.getElementById('tar').value,
+        wak: document.getElementById('wak').value,
+        text_ct8yh30: document.getElementById('text_ct8yh30').value.trim(),
+        questions: {},
+        er52: document.getElementById('er52').value.trim(),
+        er40: document.getElementById('er40').value.trim(),
+        er42: document.getElementById('er42').value.trim(),
+        er43: document.getElementById('er43').value.trim(),
+        image_th24j75: attachedImageDataUrl,
+        er47: sigCanvas.toDataURL('image/png')
+      };
+
+      QUESTIONS.forEach(q => {
+        record.questions[q.id] = getRadioValue(q.id);
+      });
+
+      try {
+        const sent = await sendRecordToSheet(record);
+        record.syncedToSheets = sent;
+        const records = getSavedRecords();
+        records.unshift(record);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        if (sent) {
+          showToast('تم حفظ الاستمارة وإرسالها إلى جوجل شيت ✓', 'success');
+        } else {
+          showToast('تم الحفظ محلياً (تعذر الإرسال الآن وسيبقى محفوظاً)', 'info');
+        }
+        resetForm();
+        updateRecordsCount();
+        switchTab('records');
+      } catch (err) {
+        showToast('تعذر الحفظ! قد تكون مساحة التخزين ممتلئة بسبب حجم الصورة.', 'error');
+      }
+    }
+
+    function getSavedRecords() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function resetForm() {
+      document.getElementById('supervision-form').reset();
+      document.getElementById('ds1').value = 'مأرب';
+      setDefaultDateTime();
+      const teamSelect = document.getElementById('dwd');
+      teamSelect.disabled = true;
+      teamSelect.classList.add('bg-slate-100');
+      teamSelect.innerHTML = '<option value="">-- اختر المديرية أولاً --</option>';
+      document.getElementById('er52-wrapper').classList.add('hidden');
+      document.getElementById('er52').required = false;
+      clearImage();
+      clearSignature();
+      document.querySelectorAll('.field-wrapper').forEach(w => {
+        w.classList.remove('ring-2', 'ring-red-400', 'rounded-xl');
+        const err = w.querySelector('.error-msg');
+        if (err) err.classList.add('hidden');
+      });
+      updateProgress();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetFormPrompt() {
+      openConfirmModal('إعادة تعيين النموذج', 'هل أنت متأكد من مسح جميع البيانات المدخلة في النموذج الحالي؟', () => {
+        resetForm();
+        showToast('تمت إعادة تعيين النموذج', 'info');
+      });
+    }
+
+    // ==================== TABS & RECORDS UI ====================
+    function switchTab(tab) {
+      const formSec = document.getElementById('tab-form');
+      const recSec = document.getElementById('tab-records');
+      const formBtn = document.getElementById('tab-form-btn');
+      const recBtn = document.getElementById('tab-records-btn');
+      const progCont = document.getElementById('progress-container');
+      const progLabel = document.getElementById('progress-label-bar');
+
+      if (tab === 'form') {
+        formSec.classList.remove('hidden');
+        recSec.classList.add('hidden');
+        progCont.classList.remove('hidden');
+        progLabel.classList.remove('hidden');
+        formBtn.className = 'flex-1 py-2.5 text-sm font-bold rounded-t-xl transition-colors bg-slate-50 text-tealbrand-700 border-b-2 border-tealbrand-600 flex items-center justify-center gap-2';
+        recBtn.className = 'flex-1 py-2.5 text-sm font-bold rounded-t-xl transition-colors text-teal-100 hover:bg-white/10 flex items-center justify-center gap-2';
+        setTimeout(resizeSignatureCanvas, 50);
+      } else {
+        formSec.classList.add('hidden');
+        recSec.classList.remove('hidden');
+        progCont.classList.add('hidden');
+        progLabel.classList.add('hidden');
+        recBtn.className = 'flex-1 py-2.5 text-sm font-bold rounded-t-xl transition-colors bg-slate-50 text-tealbrand-700 border-b-2 border-tealbrand-600 flex items-center justify-center gap-2';
+        formBtn.className = 'flex-1 py-2.5 text-sm font-bold rounded-t-xl transition-colors text-teal-100 hover:bg-white/10 flex items-center justify-center gap-2';
+        renderRecordsList();
+      }
+    }
+
+    function updateRecordsCount() {
+      const count = getSavedRecords().length;
+      document.getElementById('records-count-badge').textContent = count;
+      document.getElementById('export-csv-btn').disabled = count === 0;
+    }
+
+    function calculateYesPercentage(questions) {
+      const values = Object.values(questions).filter(v => v === '1' || v === '0');
+      if (!values.length) return 0;
+      const yesCount = values.filter(v => v === '1').length;
+      return Math.round((yesCount / values.length) * 100);
+    }
+
+    function renderRecordsList() {
+      const records = getSavedRecords();
+      const container = document.getElementById('records-list');
+      updateRecordsCount();
+
+      if (records.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2">
+            <svg class="w-12 h-12 text-slate-300 mx-auto" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <p class="font-bold text-slate-600">لا توجد سجلات محفوظة حتى الآن</p>
+            <p class="text-xs text-slate-400">قم بتعبئة النموذج الجديد وحفظه ليظهر هنا</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = records.map(rec => {
+        const yesPct = calculateYesPercentage(rec.questions || {});
+        const pctColor = yesPct >= 75 ? 'bg-emerald-100 text-emerald-800' : yesPct >= 50 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800';
+        const districtLabel = DISTRICTS[rec.name_of_District] || rec.name_of_District;
+        return `
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-slate-800 text-sm sm:text-base">${escapeHtml(rec.er70)}</h3>
+                <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(districtLabel)} • فريق: <span class="font-semibold text-tealbrand-700">${escapeHtml(rec.dwd)}</span></p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${rec.syncedToSheets ? 'bg-tealbrand-100 text-tealbrand-800' : 'bg-amber-100 text-amber-800'}">${rec.syncedToSheets ? 'مُرسل للشيت' : 'محلي فقط'}</span>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full ${pctColor}">نعم: ${yesPct}%</span>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
+              <span>📅 ${escapeHtml(rec.tar)}</span>
+              <span>🕒 ${escapeHtml(rec.wak)}</span>
+              <span>📍 ${escapeHtml(rec.text_ct8yh30)}</span>
+            </div>
+            <div class="flex gap-2 pt-2 border-t border-slate-100">
+              <button type="button" onclick="viewRecord('${rec.id}')"
+                class="flex-1 bg-tealbrand-50 hover:bg-tealbrand-100 text-tealbrand-800 text-xs font-bold py-2 rounded-xl transition">
+                عرض التفاصيل
+              </button>
+              <button type="button" onclick="retrySyncRecord('${rec.id}')"
+                class="px-3 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold py-2 rounded-xl transition">
+                إرسال للشيت
+              </button>
+              <button type="button" onclick="deleteRecordPrompt('${rec.id}')"
+                class="px-4 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold py-2 rounded-xl transition">
+                حذف
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function viewRecord(id) {
+      const rec = getSavedRecords().find(r => r.id === id);
+      if (!rec) return;
+
+      const questionsHtml = QUESTIONS.map(q => {
+        const val = rec.questions[q.id];
+        const yesVal = q.yesVal !== undefined ? q.yesVal : '1';
+        const noVal = q.noVal !== undefined ? q.noVal : '0';
+        const badge = val === yesVal
+          ? `<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-bold text-xs">نعم (${yesVal})</span>`
+          : val === noVal
+            ? `<span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 font-bold text-xs">لا (${noVal})</span>`
+            : '<span class="text-slate-400 text-xs">—</span>';
+        return `
+          <div class="flex items-start justify-between gap-2 py-2 border-b border-slate-100 last:border-0">
+            <span class="text-slate-700 text-xs leading-relaxed">${q.num}. ${q.text}</span>
+            <span class="shrink-0">${badge}</span>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('modal-content').innerHTML = `
+        <div class="grid grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs">
+          <div><span class="text-slate-400 block">المحافظة</span><strong>${escapeHtml(rec.ds1)}</strong></div>
+          <div><span class="text-slate-400 block">اسم المشرف</span><strong>${escapeHtml(rec.er70)}</strong></div>
+          <div><span class="text-slate-400 block">الصفة</span><strong>${ROLE_LABELS[rec.er71] || rec.er71}</strong></div>
+          <div><span class="text-slate-400 block">نوع الإشراف</span><strong>${SUPERVISION_TYPES[rec.dww] || rec.dww}</strong></div>
+          <div><span class="text-slate-400 block">المديرية</span><strong>${DISTRICTS[rec.name_of_District] || rec.name_of_District}</strong></div>
+          <div><span class="text-slate-400 block">رقم الفريق</span><strong>${escapeHtml(rec.dwd)}</strong></div>
+          <div><span class="text-slate-400 block">التاريخ والوقت</span><strong>${escapeHtml(rec.tar)} - ${escapeHtml(rec.wak)}</strong></div>
+          <div><span class="text-slate-400 block">القرية</span><strong>${escapeHtml(rec.text_ct8yh30)}</strong></div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-xl p-3.5">
+          <h4 class="font-bold text-tealbrand-700 mb-2">إجابات الأسئلة الإشرافية</h4>
+          ${questionsHtml}
+          ${rec.er52 ? `<div class="mt-2 p-2.5 bg-rose-50 border border-rose-200 rounded-lg text-xs text-rose-800"><strong>نوع العجز:</strong> ${escapeHtml(rec.er52)}</div>` : ''}
+        </div>
+
+        <div class="space-y-2 text-xs">
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <strong class="block text-slate-600 mb-1">أهم الصعوبات / السلبيات المرصودة:</strong>
+            <p class="text-slate-800 whitespace-pre-line">${escapeHtml(rec.er40)}</p>
+          </div>
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <strong class="block text-slate-600 mb-1">الإجراءات التي تم اتخاذها:</strong>
+            <p class="text-slate-800 whitespace-pre-line">${escapeHtml(rec.er42)}</p>
+          </div>
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <strong class="block text-slate-600 mb-1">أسماء أعضاء الفريق:</strong>
+            <p class="text-slate-800">${escapeHtml(rec.er43)}</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          ${rec.image_th24j75 ? `
+            <div class="border border-slate-200 rounded-xl p-2 bg-slate-50">
+              <span class="text-xs font-bold text-slate-600 block mb-1.5">الصورة التوثيقية:</span>
+              <img src="${rec.image_th24j75}" alt="صورة العمل" class="w-full h-36 object-cover rounded-lg border" />
+            </div>
+          ` : ''}
+          <div class="border border-slate-200 rounded-xl p-2 bg-slate-50">
+            <span class="text-xs font-bold text-slate-600 block mb-1.5">توقيع القائم بالزيارة:</span>
+            <img src="${rec.er47}" alt="التوقيع" class="w-full h-36 object-contain bg-white rounded-lg border" />
+          </div>
+        </div>
+      `;
+      document.getElementById('details-modal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('details-modal').classList.add('hidden');
+    }
+
+
+    async function retrySyncRecord(id) {
+      const records = getSavedRecords();
+      const idx = records.findIndex(r => r.id === id);
+      if (idx === -1) return;
+      const ok = await sendRecordToSheet(records[idx]);
+      records[idx].syncedToSheets = ok;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      renderRecordsList();
+      if (ok) {
+        showToast('تم إرسال السجل إلى جوجل شيت ✓', 'success');
+      } else {
+        showToast('تعذر الإرسال، تحقق من الاتصال بالإنترنت', 'error');
+      }
+    }
+
+    function deleteRecordPrompt(id) {
+      openConfirmModal('حذف السجل', 'هل أنت متأكد من حذف هذا السجل نهائياً؟ لا يمكن التراجع عن هذا الإجراء.', () => {
+        const records = getSavedRecords().filter(r => r.id !== id);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        renderRecordsList();
+        showToast('تم حذف السجل بنجاح', 'info');
+      });
+    }
+
+    // ==================== EXPORT CSV (UTF-8 BOM) ====================
+    function exportToCSV() {
+      const records = getSavedRecords();
+      if (records.length === 0) {
+        showToast('لا توجد سجلات لتصديرها', 'error');
+        return;
+      }
+
+      const headers = [
+        'رقم السجل', 'المحافظة (ds1)', 'اسم المشرف (er70)', 'الصفة (er71)', 'نوع الإشراف (dww)',
+        'المديرية (name_of_District)', 'رقم الفريق (dwd)', 'التاريخ (tar)', 'الوقت (wak)', 'القرية (text_ct8yh30)',
+        ...QUESTIONS.map(q => `س${q.num}: ${q.text} (${q.id})`),
+        'نوع العجز (er52)', 'الصعوبات والسلبيات (er40)', 'الإجراءات المتخذة (er42)', 'أسماء أعضاء الفريق (er43)'
+      ];
+
+      const escapeCSV = (val) => {
+        const s = String(val ?? '').replace(/"/g, '""');
+        return `"${s}"`;
+      };
+
+      const rows = records.map(rec => [
+        rec.id,
+        rec.ds1,
+        rec.er70,
+        ROLE_LABELS[rec.er71] || rec.er71,
+        SUPERVISION_TYPES[rec.dww] || rec.dww,
+        DISTRICTS[rec.name_of_District] || rec.name_of_District,
+        rec.dwd,
+        rec.tar,
+        rec.wak,
+        rec.text_ct8yh30,
+        ...QUESTIONS.map(q => rec.questions[q.id] ?? ''),
+        rec.er52,
+        rec.er40,
+        rec.er42,
+        rec.er43
+      ].map(escapeCSV).join(','));
+
+      // UTF-8 BOM for proper Arabic rendering in Excel
+      const csvContent = '\uFEFF' + [headers.map(escapeCSV).join(','), ...rows].join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `marib_supervision_${new Date().toISOString().split('T')[0]}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('تم تصدير ملف CSV بنجاح', 'success');
+    }
+
+    // ==================== HELPERS ====================
+    function showToast(message, type = 'info') {
+      const toast = document.getElementById('toast');
+      const icon = document.getElementById('toast-icon');
+      const msg = document.getElementById('toast-message');
+
+      toast.className = 'fixed top-20 left-1/2 -translate-x-1/2 z-50 max-w-[92vw] w-auto px-5 py-3 rounded-xl shadow-lg text-white text-sm font-semibold flex items-center gap-2 transition-all duration-300';
+      if (type === 'success') {
+        toast.classList.add('bg-emerald-600');
+        icon.textContent = '✓';
+      } else if (type === 'error') {
+        toast.classList.add('bg-rose-600');
+        icon.textContent = '⚠';
+      } else {
+        toast.classList.add('bg-slate-800');
+        icon.textContent = 'ℹ';
+      }
+      msg.textContent = message;
+      toast.classList.remove('hidden');
+
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3200);
+    }
+
+    function openConfirmModal(title, message, onOk) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      confirmCallback = onOk;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      confirmCallback = null;
+    }
+
+    document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+      if (typeof confirmCallback === 'function') confirmCallback();
+      closeConfirmModal();
+    });
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxUGZJoJbsqYlp44W8EKu_M6Xuh7td9sHLkz-zfheFKzN8jkmfsNDgDzTgCeHColDNx/exec"
+    function flattenRecordForSheet(record) {
+      const q = record.questions || {};
+      return {
+        timestamp: record.createdAt || new Date().toISOString(),
+        ds1: record.ds1 || '',
+        er70: record.er70 || '',
+        er71: record.er71 || '',
+        dww: record.dww || '',
+        name_of_District: record.name_of_District || '',
+        dwd: record.dwd || '',
+        tar: record.tar || '',
+        text_ct8yh30: record.text_ct8yh30 || '',
+        wak: record.wak || '',
+        select_one_wg4eo62: q.select_one_wg4eo62 ?? '',
+        er22E: q.er22E ?? '',
+        er23E: q.er23E ?? '',
+        er24W: q.er24W ?? '',
+        er30: q.er30 ?? '',
+        er31: q.er31 ?? '',
+        er333: q.er333 ?? '',
+        er334: q.er334 ?? '',
+        er335: q.er335 ?? '',
+        er336: q.er336 ?? '',
+        er337: q.er337 ?? '',
+        er338: q.er338 ?? '',
+        er2: q.er2 ?? '',
+        er5: q.er5 ?? '',
+        er3: q.er3 ?? '',
+        er4: q.er4 ?? '',
+        er52: record.er52 || '',
+        er40: record.er40 || '',
+        er42: record.er42 || '',
+        er43: record.er43 || '',
+        image_th24j75: record.image_th24j75 ? 'مرفق صورة' : '',
+        er47: record.er47 ? 'تم التوقيع' : ''
+      };
+    }
+
+    async function sendRecordToSheet(record) {
+      if (!GOOGLE_SCRIPT_URL) return false;
+      try {
+        await fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(flattenRecordForSheet(record))
+        });
+        return true;
+      } catch (err) {
+        console.error("تعذر الإرسال إلى Google Sheets:", err);
+        return false;
+      }
+    }
+  </script>
+</body>
+</html>
